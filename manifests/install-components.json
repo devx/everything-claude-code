@@ -30,7 +30,8 @@
       "family": "baseline",
       "description": "Hook runtime configs and hook helper scripts.",
       "modules": [
-        "hooks-runtime"
+        "hooks-runtime",
+        "codex-hooks-runtime"
       ]
     },
     {

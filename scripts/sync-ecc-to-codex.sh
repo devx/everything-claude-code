@@ -12,10 +12,12 @@ set -euo pipefail
 
 MODE="apply"
 UPDATE_MCP=""
+WITH_RUNTIME_HOOKS=""
 for arg in "$@"; do
   case "$arg" in
     --dry-run)    MODE="dry-run" ;;
     --update-mcp) UPDATE_MCP="--update-mcp" ;;
+    --with-runtime-hooks) WITH_RUNTIME_HOOKS="1" ;;
   esac
 done
 
@@ -33,6 +35,7 @@ PROMPTS_SRC="$REPO_ROOT/commands"
 PROMPTS_DEST="$CODEX_HOME/prompts"
 BASELINE_MERGE_SCRIPT="$REPO_ROOT/scripts/codex/merge-codex-config.js"
 HOOKS_INSTALLER="$REPO_ROOT/scripts/codex/install-global-git-hooks.sh"
+RUNTIME_HOOKS_INSTALLER="$REPO_ROOT/scripts/codex/install-runtime-hooks.js"
 SANITY_CHECKER="$REPO_ROOT/scripts/codex/check-codex-global-state.sh"
 CURSOR_RULES_DIR="$REPO_ROOT/.cursor/rules"
 
@@ -153,6 +156,9 @@ require_path "$CODEX_AGENTS_SRC" "ECC Codex agent roles"
 require_path "$PROMPTS_SRC" "ECC commands directory"
 require_path "$BASELINE_MERGE_SCRIPT" "ECC Codex baseline merge script"
 require_path "$HOOKS_INSTALLER" "ECC global git hooks installer"
+if [[ -n "$WITH_RUNTIME_HOOKS" ]]; then
+  require_path "$RUNTIME_HOOKS_INSTALLER" "ECC Codex runtime hooks installer"
+fi
 require_path "$SANITY_CHECKER" "ECC global sanity checker"
 require_path "$CURSOR_RULES_DIR" "ECC Cursor rules directory"
 require_path "$CONFIG_FILE" "Codex config.toml"
@@ -512,6 +518,19 @@ else
   AGENTS_HOME="${AGENTS_HOME:-$HOME/.agents}" \
   ECC_GLOBAL_HOOKS_DIR="${ECC_GLOBAL_HOOKS_DIR:-$CODEX_HOME/git-hooks}" \
     "$HOOKS_INSTALLER"
+fi
+
+if [[ -n "$WITH_RUNTIME_HOOKS" ]]; then
+  log "Installing Codex runtime hooks"
+  if [[ "$MODE" == "dry-run" ]]; then
+    CODEX_HOME="$CODEX_HOME" \
+      node "$RUNTIME_HOOKS_INSTALLER" --scope global --dry-run
+  else
+    CODEX_HOME="$CODEX_HOME" \
+      node "$RUNTIME_HOOKS_INSTALLER" --scope global
+  fi
+else
+  log "Skipping Codex runtime hooks (pass --with-runtime-hooks to install)"
 fi
 
 log "Running global regression sanity check"

@@ -74,6 +74,15 @@ function runTests() {
     assert.ok(!source.includes('run_or_echo cp -R "$skill_dir" "$dest"'), 'skill sync cp should be removed');
   })) passed++; else failed++;
 
+  if (test('runtime hooks install is opt-in and uses the Codex runtime hook installer', () => {
+    assert.ok(source.includes('WITH_RUNTIME_HOOKS=""'), 'Runtime hook install should default off');
+    assert.ok(source.includes('--with-runtime-hooks)'), 'Sync script should parse --with-runtime-hooks');
+    assert.ok(source.includes('RUNTIME_HOOKS_INSTALLER="$REPO_ROOT/scripts/codex/install-runtime-hooks.js"'),
+      'Sync script should reference the Codex runtime hooks installer');
+    assert.ok(source.includes('node "$RUNTIME_HOOKS_INSTALLER" --scope global'),
+      'Sync script should install runtime hooks into global Codex home when opted in');
+  })) passed++; else failed++;
+
   if (test('sync script avoids GNU-only grep -P parsing', () => {
     assert.ok(!source.includes('grep -oP'), 'sync-ecc-to-codex.sh should remain portable across BSD and GNU environments');
   })) passed++; else failed++;

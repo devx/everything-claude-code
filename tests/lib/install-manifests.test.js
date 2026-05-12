@@ -88,6 +88,9 @@ function runTests() {
     const modules = listInstallModules();
     assert.ok(modules.some(module => module.id === 'rules-core'), 'Should include rules-core');
     assert.ok(modules.some(module => module.id === 'orchestration'), 'Should include orchestration');
+    const codexHooks = modules.find(module => module.id === 'codex-hooks-runtime');
+    assert.ok(codexHooks, 'Should include codex-hooks-runtime');
+    assert.deepStrictEqual(codexHooks.targets, ['codex']);
   })) passed++; else failed++;
 
   if (test('lists install components from the real project', () => {
@@ -227,6 +230,25 @@ function runTests() {
     assert.ok(!plan.selectedModuleIds.includes('hooks-runtime'),
       'minimal profile should not install hooks-runtime');
     assert.ok(plan.operations.length > 0, 'Should include install operations');
+  })) passed++; else failed++;
+
+  if (test('resolves Codex baseline hooks to Codex runtime hooks only', () => {
+    const plan = resolveInstallPlan({
+      includeComponentIds: ['baseline:hooks'],
+      target: 'codex',
+      projectRoot: '/workspace/app',
+    });
+
+    assert.deepStrictEqual(plan.selectedModuleIds, ['codex-hooks-runtime']);
+    assert.ok(!plan.selectedModuleIds.includes('hooks-runtime'),
+      'Codex should not install the Claude-oriented hooks-runtime module');
+    assert.ok(
+      plan.operations.some(operation => (
+        operation.sourceRelativePath === 'scripts/codex/hooks'
+        && operation.destinationPath === path.join(plan.targetRoot, 'scripts', 'codex', 'hooks')
+      )),
+      'Codex hook adapter scripts should be planned under the Codex target root'
+    );
   })) passed++; else failed++;
 
   if (test('resolves explicit modules with dependency expansion', () => {

@@ -32,6 +32,28 @@ pwsh -File .\install.ps1 --target claude --modules hooks-runtime
 
 That installs resolved hooks to `~/.claude/hooks/hooks.json`. On Windows, the Claude config root is `%USERPROFILE%\\.claude`.
 
+## Installing Codex Runtime Hooks
+
+Codex uses a separate hook contract and does not consume this Claude-oriented `hooks/hooks.json` directly. Use the Codex installer, which writes Codex-compatible lifecycle hooks and enables `features.codex_hooks = true`:
+
+```bash
+# Project-local hooks for the current repository
+node scripts/codex/install-runtime-hooks.js --scope project --dry-run
+node scripts/codex/install-runtime-hooks.js --scope project
+
+# Global hooks for all Codex workspaces
+node scripts/codex/install-runtime-hooks.js --scope global --dry-run
+node scripts/codex/install-runtime-hooks.js --scope global
+```
+
+The Codex sync helper keeps runtime hooks opt-in:
+
+```bash
+bash scripts/sync-ecc-to-codex.sh --with-runtime-hooks
+```
+
+Codex runtime hooks are distinct from Git hooks. `scripts/codex/install-global-git-hooks.sh` installs Git `pre-commit` and `pre-push`; `scripts/codex/install-runtime-hooks.js` installs Codex events such as `PreToolUse`, `PermissionRequest`, `PostToolUse`, `SessionStart`, and `Stop`.
+
 ### PreToolUse Hooks
 
 | Hook | Matcher | Behavior | Exit Code |

@@ -1226,11 +1226,28 @@ npm install && bash scripts/sync-ecc-to-codex.sh
 # or: yarn install && bash scripts/sync-ecc-to-codex.sh
 # or: bun install && bash scripts/sync-ecc-to-codex.sh
 
+# Optional: also install Codex runtime hooks into ~/.codex/hooks.json
+bash scripts/sync-ecc-to-codex.sh --with-runtime-hooks
+
 # Or manually: copy the reference config to your home directory
 cp .codex/config.toml ~/.codex/config.toml
 ```
 
 The sync script safely merges ECC MCP servers into your existing `~/.codex/config.toml` using an **add-only** strategy — it never removes or modifies your existing servers. Run with `--dry-run` to preview changes, or `--update-mcp` to force-refresh ECC servers to the latest recommended config.
+
+Codex runtime hooks are opt-in because global hooks affect every Codex workspace. Preview or install them directly:
+
+```bash
+# Project-local runtime hooks (recommended for a single repo)
+node scripts/codex/install-runtime-hooks.js --scope project --dry-run
+node scripts/codex/install-runtime-hooks.js --scope project
+
+# User-global runtime hooks
+node scripts/codex/install-runtime-hooks.js --scope global --dry-run
+node scripts/codex/install-runtime-hooks.js --scope global
+```
+
+Runtime hooks are separate from ECC's existing Codex Git hooks. `scripts/codex/install-global-git-hooks.sh` installs Git `pre-commit` and `pre-push` checks through `core.hooksPath`; `install-runtime-hooks.js` installs Codex lifecycle hooks such as `PreToolUse`, `PostToolUse`, `PermissionRequest`, `SessionStart`, and `Stop`.
 
 For Context7, ECC uses the canonical Codex section name `[mcp_servers.context7]` while still launching the `@upstash/context7-mcp` package. If you already have a legacy `[mcp_servers.context7-mcp]` entry, `--update-mcp` migrates it to the canonical section name.
 
@@ -1293,9 +1310,11 @@ Canonical Anthropic skills such as `claude-api`, `frontend-design`, and `skill-c
 | video-editing | AI-assisted video editing workflows with FFmpeg and Remotion |
 | x-api | X/Twitter API integration for posting and analytics |
 
-### Key Limitation
+### Codex Runtime Hooks
 
-Codex does **not yet provide Claude-style hook execution parity**. ECC enforcement there is instruction-based via `AGENTS.md`, optional `model_instructions_file` overrides, and sandbox/approval settings.
+Codex runtime hooks are supported through an ECC adapter layer when `features.codex_hooks = true` is enabled. ECC ports compatible Claude hook behavior to Codex events including `SessionStart`, `PreToolUse`, `PermissionRequest`, `PostToolUse`, `UserPromptSubmit`, and `Stop`.
+
+Codex still does **not** provide full Claude-style hook parity. ECC intentionally does not install Claude-only `PreCompact`, `SessionEnd`, or `PostToolUseFailure` hooks for Codex. Existing hook controls continue to work: `ECC_HOOK_PROFILE`, `ECC_DISABLED_HOOKS`, and `ECC_GATEGUARD`.
 
 ### Multi-Agent Support
 

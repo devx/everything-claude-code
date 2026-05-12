@@ -84,17 +84,27 @@ Sample role configs in this repo:
 
 | Feature | Claude Code | Codex CLI |
 |---------|------------|-----------|
-| Hooks | 8+ event types | Not yet supported |
+| Hooks | 8+ event types | Supported through ECC's Codex adapter for compatible events |
 | Context file | CLAUDE.md + AGENTS.md | AGENTS.md only |
 | Skills | Skills loaded via plugin | `.agents/skills/` directory |
 | Commands | `/slash` commands | Instruction-based |
 | Agents | Subagent Task tool | Multi-agent via `/agent` and `[agents.<name>]` roles |
-| Security | Hook-based enforcement | Instruction + sandbox |
+| Security | Hook-based enforcement | Instruction + sandbox + optional runtime hooks |
 | MCP | Full support | Supported via `config.toml` and `codex mcp add` |
 
-## Security Without Hooks
+## Codex Runtime Hooks
 
-Since Codex lacks hooks, security enforcement is instruction-based:
+Codex runtime hooks require `features.codex_hooks = true`. ECC installs them through:
+
+```bash
+node scripts/codex/install-runtime-hooks.js --scope project
+node scripts/codex/install-runtime-hooks.js --scope global
+bash scripts/sync-ecc-to-codex.sh --with-runtime-hooks
+```
+
+ECC ports compatible hook behavior to `SessionStart`, `PreToolUse`, `PermissionRequest`, `PostToolUse`, `UserPromptSubmit`, and `Stop`. Claude-only `PreCompact`, `SessionEnd`, and `PostToolUseFailure` hooks are not installed for Codex.
+
+Security enforcement remains layered:
 1. Always validate inputs at system boundaries
 2. Never hardcode secrets — use environment variables
 3. Run `npm audit` / `pip audit` before committing

@@ -80,6 +80,22 @@
       "stability": "stable"
     },
     {
+      "id": "codex-hooks-runtime",
+      "kind": "hooks",
+      "description": "Codex-native runtime hook adapter, installer, and reusable ECC hook helpers.",
+      "paths": [
+        "scripts/codex/hooks",
+        "scripts/codex/install-runtime-hooks.js"
+      ],
+      "targets": [
+        "codex"
+      ],
+      "dependencies": [],
+      "defaultInstall": false,
+      "cost": "medium",
+      "stability": "beta"
+    },
+    {
       "id": "platform-configs",
       "kind": "platform",
       "description": "Baseline platform configs, package-manager setup, and MCP catalog.",

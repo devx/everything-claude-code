@@ -18,6 +18,7 @@
         "agents-core",
         "commands-core",
         "hooks-runtime",
+        "codex-hooks-runtime",
         "platform-configs",
         "workflow-quality"
       ]
@@ -29,6 +30,7 @@
         "agents-core",
         "commands-core",
         "hooks-runtime",
+        "codex-hooks-runtime",
         "platform-configs",
         "workflow-quality",
         "framework-language",
@@ -43,6 +45,7 @@
         "agents-core",
         "commands-core",
         "hooks-runtime",
+        "codex-hooks-runtime",
         "platform-configs",
         "workflow-quality",
         "security"
@@ -55,6 +58,7 @@
         "agents-core",
         "commands-core",
         "hooks-runtime",
+        "codex-hooks-runtime",
         "platform-configs",
         "workflow-quality",
         "research-apis",
@@ -69,6 +73,7 @@
         "agents-core",
         "commands-core",
         "hooks-runtime",
+        "codex-hooks-runtime",
         "platform-configs",
         "framework-language",
         "database",

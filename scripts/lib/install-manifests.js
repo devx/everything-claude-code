@@ -143,6 +143,16 @@ function intersectTargets(modules) {
   ));
 }
 
+function unionTargets(modules) {
+  const targets = new Set();
+  for (const module of Array.isArray(modules) ? modules : []) {
+    for (const target of Array.isArray(module.targets) ? module.targets : []) {
+      targets.add(target);
+    }
+  }
+  return SUPPORTED_INSTALL_TARGETS.filter(target => targets.has(target));
+}
+
 function getManifestPaths(repoRoot = DEFAULT_REPO_ROOT) {
   return {
     modulesPath: path.join(repoRoot, 'manifests', 'install-modules.json'),
@@ -251,7 +261,7 @@ function listInstallComponents(options = {}) {
       const modules = moduleIds
         .map(moduleId => manifests.modulesById.get(moduleId))
         .filter(Boolean);
-      const targets = intersectTargets(modules);
+      const targets = unionTargets(modules);
 
       return {
         id: component.id,
@@ -299,7 +309,7 @@ function getInstallComponent(componentId, options = {}) {
     description: component.description,
     moduleIds,
     moduleCount: moduleIds.length,
-    targets: intersectTargets(modules),
+    targets: unionTargets(modules),
     modules,
   };
 }

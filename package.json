@@ -65,6 +65,8 @@
     "scripts/consult.js",
     "scripts/auto-update.js",
     "scripts/claw.js",
+    "scripts/codex/hooks/",
+    "scripts/codex/install-runtime-hooks.js",
     "scripts/codex/merge-codex-config.js",
     "scripts/codex/merge-mcp-config.js",
     "scripts/doctor.js",
